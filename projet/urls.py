@@ -20,3 +20,9 @@ from django.urls import path
 urlpatterns = [
     path('admin/', admin.site.urls),
 ]
+from django.contrib import admin
+
+
+admin.site.site_header = "Administration Ecommerce"
+admin.site.site_title = "Panel d'administration"
+admin.site.index_title = " Tableau de bord"
