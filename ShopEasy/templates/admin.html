@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Shippayy</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: #f5f5f5; 
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .header { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 { 
+            margin-bottom: 1rem;
+            font-size: 2rem;
+        }
+        
+        .nav-buttons { 
+            display: flex; 
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn { 
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+        
+        .btn-primary {
+            background: #28a745;
+            border-color: #28a745;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            border-color: #dc3545;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .produit-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: transform 0.2s ease;
+        }
+        
+        .produit-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .produit-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .produit-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .produit-badge {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        
+        .produit-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .info-label {
+            font-size: 0.875rem;
+            color: #666;
+            margin-bottom: 0.25rem;
+        }
+        
+        .info-value {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .checkbox {
+            width: 18px;
+            height: 18px;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .search-bar {
+            margin-bottom: 2rem;
+        }
+        
+        .search-input {
+            width: 100%;
+            max-width: 400px;
+            padding: 0.75rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 1rem;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <h1>🏪 Administration Ecommerce - Shippayy</h1>
+            <div class="nav-buttons">
+                <button class="btn" onclick="afficherListe()">📦 Gestion des Produits</button>
+                <button class="btn btn-primary" onclick="afficherFormulaire()">➕ Ajouter un Produit</button>
+                <button class="btn" onclick="actualiserDonnees()">🔄 Actualiser</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="content">
+            <!-- Contenu dynamique -->
+        </div>
+    </div>
+
+    <script>
+        let produits = [];
+        let produitEdit = null;
+
+        // Charger les produits au démarrage
+        async function chargerProduits() {
+            try {
+                showLoading();
+                const response = await fetch('/api/produits/');
+                if (!response.ok) throw new Error('Erreur API');
+                produits = await response.json();
+                afficherListe();
+            } catch (error) {
+                showError('Erreur de chargement: ' + error.message);
+            }
+        }
+
+        // Afficher la liste des produits
+        function afficherListe() {
+            const html = `
+                <div class="card">
+                    <div class="search-bar">
+                        <input type="text" class="search-input" placeholder="🔍 Rechercher un produit..." onkeyup="filtrerProduits(this.value)">
+                    </div>
+                    
+                    <h2>📦 Liste des Produits (${produits.length})</h2>
+                    
+                    <div id="liste-produits">
+                        ${produits.length === 0 ? `
+                            <div class="empty-state">
+                                <div>📭</div>
+                                <h3>Aucun produit trouvé</h3>
+                                <p>Commencez par ajouter votre premier produit</p>
+                            </div>
+                        ` : produits.map(prod => `
+                            <div class="produit-card" data-produit-id="${prod.id}">
+                                <div class="produit-header">
+                                    <h3 class="produit-title">${prod.nom}</h3>
+                                    <div class="produit-badge">
+                                        ${prod.actif ? '✅ Actif' : '❌ Inactif'} 
+                                        | ${prod.stock > 0 ? '📦 En stock' : '📭 Rupture'}
+                                    </div>
+                                </div>
+                                
+                                <div class="produit-info">
+                                    <div class="info-item">
+                                        <span class="info-label">💰 Prix unitaire</span>
+                                        <span class="info-value">${prod.prix} €</span>
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="info-label">📦 Stock disponible</span>
+                                        <span class="info-value">${prod.stock} unités</span>
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="info-label">📅 Créé le</span>
+                                        <span class="info-value">${new Date(prod.date_creation).toLocaleDateString('fr-FR')}</span>
+                                    </div>
+                                </div>
+                                
+                                ${prod.description ? `
+                                    <div class="info-item">
+                                        <span class="info-label">📝 Description</span>
+                                        <span class="info-value">${prod.description}</span>
+                                    </div>
+                                ` : ''}
+                                
+                                <div class="actions">
+                                    <button class="btn" onclick="modifierProduit(${prod.id})">✏️ Modifier</button>
+                                    <button class="btn btn-danger" onclick="supprimerProduit(${prod.id})">🗑️ Supprimer</button>
+                                    <button class="btn" onclick="toggleActif(${prod.id}, ${!prod.actif})">
+                                        ${prod.actif ? '🚫 Désactiver' : '✅ Activer'}
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            document.getElementById('content').innerHTML = html;
+        }
+
+        // Afficher le formulaire d'ajout
+        function afficherFormulaire() {
+            produitEdit = null;
+            const html = `
+                <div class="card">
+                    <h2>${produitEdit ? '✏️ Modifier le Produit' : '➕ Ajouter un Produit'}</h2>
+                    
+                    <form onsubmit="sauvegarderProduit(event)">
+                        <div class="form-group">
+                            <label class="form-label">Nom du produit *</label>
+                            <input type="text" class="form-input" id="nom" required 
+                                   placeholder="Ex: iPhone 13 Pro">
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div class="form-group">
+                                <label class="form-label">Prix unitaire (€) *</label>
+                                <input type="number" class="form-input" id="prix" step="0.01" min="0.01" required 
+                                       placeholder="Ex: 999.99">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Quantité en stock *</label>
+                                <input type="number" class="form-input" id="stock" min="0" required 
+                                       placeholder="Ex: 50">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-input form-textarea" id="description" 
+                                      placeholder="Description détaillée du produit..."></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <div class="checkbox-group">
+                                <input type="checkbox" class="checkbox" id="actif" checked>
+                                <label class="form-label">Produit actif</label>
+                            </div>
+                        </div>
+                        
+                        <div class="actions">
+                            <button type="submit" class="btn btn-primary">
+                                ${produitEdit ? '💾 Enregistrer les modifications' : '💾 Enregistrer le produit'}
+                            </button>
+                            <button type="button" class="btn" onclick="afficherListe()">
+                                ❌ Annuler
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            document.getElementById('content').innerHTML = html;
+        }
+
+        // Sauvegarder un produit (ajout ou modification)
+        async function sauvegarderProduit(event) {
+            event.preventDefault();
+            
+            const produitData = {
+                nom: document.getElementById('nom').value,
+                prix: parseFloat(document.getElementById('prix').value),
+                stock: parseInt(document.getElementById('stock').value),
+                description: document.getElementById('description').value,
+                actif: document.getElementById('actif').checked
+            };
+
+            try {
+                showLoading();
+                const url = produitEdit ? `/api/produits/${produitEdit.id}/` : '/api/produits/';
+                const method = produitEdit ? 'PUT' : 'POST';
+
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCSRFToken()
+                    },
+                    body: JSON.stringify(produitData)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Erreur lors de la sauvegarde');
+                }
+
+                showSuccess(produitEdit ? '✅ Produit modifié avec succès!' : '✅ Produit ajouté avec succès!');
+                await chargerProduits();
+                
+            } catch (error) {
+                showError('❌ Erreur: ' + error.message);
+            }
+        }
+
+        // Modifier un produit
+        async function modifierProduit(id) {
+            try {
+                showLoading();
+                const response = await fetch(`/api/produits/${id}/`);
+                if (!response.ok) throw new Error('Produit non trouvé');
+                
+                produitEdit = await response.json();
+                
+                // Afficher le formulaire de modification
+                afficherFormulaire();
+                
+                // Pré-remplir les champs
+                document.getElementById('nom').value = produitEdit.nom;
+                document.getElementById('prix').value = produitEdit.prix;
+                document.getElementById('stock').value = produitEdit.stock;
+                document.getElementById('description').value = produitEdit.description || '';
+                document.getElementById('actif').checked = produitEdit.actif;
+                
+            } catch (error) {
+                showError('❌ Erreur: ' + error.message);
+            }
+        }
+
+        // Supprimer un produit
+        async function supprimerProduit(id) {
+            if (!confirm('Êtes-vous sûr de vouloir supprimer ce produit ?')) return;
+            
+            try {
+                showLoading();
+                const response = await fetch(`/api/produits/${id}/`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRFToken': getCSRFToken()
+                    }
+                });
+
+                if (!response.ok) throw new Error('Erreur lors de la suppression');
+
+                showSuccess('✅ Produit supprimé avec succès!');
+                await chargerProduits();
+                
+            } catch (error) {
+                showError('❌ Erreur: ' + error.message);
+            }
+        }
+
+        // Activer/Désactiver un produit
+        async function toggleActif(id, nouvelEtat) {
+            try {
+                const response = await fetch(`/api/produits/${id}/`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCSRFToken()
+                    },
+                    body: JSON.stringify({ actif: nouvelEtat })
+                });
+
+                if (!response.ok) throw new Error('Erreur de modification');
+
+                showSuccess(nouvelEtat ? '✅ Produit activé!' : '🚫 Produit désactivé!');
+                await chargerProduits();
+                
+            } catch (error) {
+                showError('❌ Erreur: ' + error.message);
+            }
+        }
+
+        // Filtrer les produits
+        function filtrerProduits(recherche) {
+            const produitsFiltres = produits.filter(prod => 
+                prod.nom.toLowerCase().includes(recherche.toLowerCase()) ||
+                (prod.description && prod.description.toLowerCase().includes(recherche.toLowerCase()))
+            );
+            
+            const container = document.getElementById('liste-produits');
+            if (container) {
+                container.innerHTML = produitsFiltres.map(prod => `
+                    <div class="produit-card">
+                        <div class="produit-header">
+                            <h3 class="produit-title">${prod.nom}</h3>
+                            <div class="produit-badge">
+                                ${prod.actif ? '✅ Actif' : '❌ Inactif'} 
+                                | ${prod.stock > 0 ? '📦 En stock' : '📭 Rupture'}
+                            </div>
+                        </div>
+                        <div class="produit-info">
+                            <div class="info-item">
+                                <span class="info-label">💰 Prix unitaire</span>
+                                <span class="info-value">${prod.prix} €</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">📦 Stock disponible</span>
+                                <span class="info-value">${prod.stock} unités</span>
+                            </div>
+                        </div>
+                        <div class="actions">
+                            <button class="btn" onclick="modifierProduit(${prod.id})">✏️ Modifier</button>
+                            <button class="btn btn-danger" onclick="supprimerProduit(${prod.id})">🗑️ Supprimer</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Actualiser les données
+        async function actualiserDonnees() {
+            await chargerProduits();
+            showSuccess('🔄 Données actualisées!');
+        }
+
+        // Fonctions utilitaires
+        function getCSRFToken() {
+            return document.cookie.match(/csrftoken=([^;]+)/)?.[1] || '';
+        }
+
+        function showLoading() {
+            document.getElementById('content').innerHTML = `
+                <div class="card">
+                    <div style="text-align: center; padding: 2rem;">
+                        <div>⏳</div>
+                        <p>Chargement en cours...</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showSuccess(message) {
+            // Simple notification
+            alert(message);
+        }
+
+        function showError(message) {
+            alert(message);
+        }
+
+        // Démarrer l'application
+        document.addEventListener('DOMContentLoaded', chargerProduits);
+    </script>
+</body>
+</html>
