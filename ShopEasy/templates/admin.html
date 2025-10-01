@@ -208,11 +208,11 @@
 <body>
     <div class="header">
         <div class="container">
-            <h1>🏪 Administration Ecommerce - Shippayy</h1>
+            <h1> Administration Ecommerce - ShopEasy</h1>
             <div class="nav-buttons">
-                <button class="btn" onclick="afficherListe()">📦 Gestion des Produits</button>
-                <button class="btn btn-primary" onclick="afficherFormulaire()">➕ Ajouter un Produit</button>
-                <button class="btn" onclick="actualiserDonnees()">🔄 Actualiser</button>
+                <button class="btn" onclick="afficherListe()"> Gestion des Produits</button>
+                <button class="btn btn-primary" onclick="afficherFormulaire()"> Ajouter un Produit</button>
+                <button class="btn" onclick="actualiserDonnees()"> Actualiser</button>
             </div>
         </div>
     </div>
@@ -248,12 +248,12 @@
                         <input type="text" class="search-input" placeholder="🔍 Rechercher un produit..." onkeyup="filtrerProduits(this.value)">
                     </div>
                     
-                    <h2>📦 Liste des Produits (${produits.length})</h2>
+                    <h2> Liste des Produits (${produits.length})</h2>
                     
                     <div id="liste-produits">
                         ${produits.length === 0 ? `
                             <div class="empty-state">
-                                <div>📭</div>
+                                <div></div>
                                 <h3>Aucun produit trouvé</h3>
                                 <p>Commencez par ajouter votre premier produit</p>
                             </div>
@@ -262,38 +262,38 @@
                                 <div class="produit-header">
                                     <h3 class="produit-title">${prod.nom}</h3>
                                     <div class="produit-badge">
-                                        ${prod.actif ? '✅ Actif' : '❌ Inactif'} 
-                                        | ${prod.stock > 0 ? '📦 En stock' : '📭 Rupture'}
+                                        ${prod.actif ? ' Actif' : ' Inactif'} 
+                                        | ${prod.stock > 0 ? ' En stock' : ' Rupture'}
                                     </div>
                                 </div>
                                 
                                 <div class="produit-info">
                                     <div class="info-item">
-                                        <span class="info-label">💰 Prix unitaire</span>
+                                        <span class="info-label"> Prix unitaire</span>
                                         <span class="info-value">${prod.prix} €</span>
                                     </div>
                                     <div class="info-item">
-                                        <span class="info-label">📦 Stock disponible</span>
+                                        <span class="info-label"> Stock disponible</span>
                                         <span class="info-value">${prod.stock} unités</span>
                                     </div>
                                     <div class="info-item">
-                                        <span class="info-label">📅 Créé le</span>
+                                        <span class="info-label"> Créé le</span>
                                         <span class="info-value">${new Date(prod.date_creation).toLocaleDateString('fr-FR')}</span>
                                     </div>
                                 </div>
                                 
                                 ${prod.description ? `
                                     <div class="info-item">
-                                        <span class="info-label">📝 Description</span>
+                                        <span class="info-label"> Description</span>
                                         <span class="info-value">${prod.description}</span>
                                     </div>
                                 ` : ''}
                                 
                                 <div class="actions">
-                                    <button class="btn" onclick="modifierProduit(${prod.id})">✏️ Modifier</button>
-                                    <button class="btn btn-danger" onclick="supprimerProduit(${prod.id})">🗑️ Supprimer</button>
+                                    <button class="btn" onclick="modifierProduit(${prod.id})"> Modifier</button>
+                                    <button class="btn btn-danger" onclick="supprimerProduit(${prod.id})"> Supprimer</button>
                                     <button class="btn" onclick="toggleActif(${prod.id}, ${!prod.actif})">
-                                        ${prod.actif ? '🚫 Désactiver' : '✅ Activer'}
+                                        ${prod.actif ? ' Désactiver' : ' Activer'}
                                     </button>
                                 </div>
                             </div>
@@ -309,7 +309,7 @@
             produitEdit = null;
             const html = `
                 <div class="card">
-                    <h2>${produitEdit ? '✏️ Modifier le Produit' : '➕ Ajouter un Produit'}</h2>
+                    <h2>${produitEdit ? 'Modifier le Produit' : ' Ajouter un Produit'}</h2>
                     
                     <form onsubmit="sauvegarderProduit(event)">
                         <div class="form-group">
@@ -347,10 +347,10 @@
                         
                         <div class="actions">
                             <button type="submit" class="btn btn-primary">
-                                ${produitEdit ? '💾 Enregistrer les modifications' : '💾 Enregistrer le produit'}
+                                ${produitEdit ? ' Enregistrer les modifications' : 'Enregistrer le produit'}
                             </button>
                             <button type="button" class="btn" onclick="afficherListe()">
-                                ❌ Annuler
+                                 Annuler
                             </button>
                         </div>
                     </form>
@@ -390,11 +390,11 @@
                     throw new Error(error.detail || 'Erreur lors de la sauvegarde');
                 }
 
-                showSuccess(produitEdit ? '✅ Produit modifié avec succès!' : '✅ Produit ajouté avec succès!');
+                showSuccess(produitEdit ? ' Produit modifié avec succès!' : ' Produit ajouté avec succès!');
                 await chargerProduits();
                 
             } catch (error) {
-                showError('❌ Erreur: ' + error.message);
+                showError(' Erreur: ' + error.message);
             }
         }
 
@@ -418,7 +418,7 @@
                 document.getElementById('actif').checked = produitEdit.actif;
                 
             } catch (error) {
-                showError('❌ Erreur: ' + error.message);
+                showError(' Erreur: ' + error.message);
             }
         }
 
@@ -437,11 +437,11 @@
 
                 if (!response.ok) throw new Error('Erreur lors de la suppression');
 
-                showSuccess('✅ Produit supprimé avec succès!');
+                showSuccess(' Produit supprimé avec succès!');
                 await chargerProduits();
                 
             } catch (error) {
-                showError('❌ Erreur: ' + error.message);
+                showError(' Erreur: ' + error.message);
             }
         }
 
@@ -459,11 +459,11 @@
 
                 if (!response.ok) throw new Error('Erreur de modification');
 
-                showSuccess(nouvelEtat ? '✅ Produit activé!' : '🚫 Produit désactivé!');
+                showSuccess(nouvelEtat ? ' Produit activé!' : ' Produit désactivé!');
                 await chargerProduits();
                 
             } catch (error) {
-                showError('❌ Erreur: ' + error.message);
+                showError(' Erreur: ' + error.message);
             }
         }
 
@@ -481,23 +481,23 @@
                         <div class="produit-header">
                             <h3 class="produit-title">${prod.nom}</h3>
                             <div class="produit-badge">
-                                ${prod.actif ? '✅ Actif' : '❌ Inactif'} 
-                                | ${prod.stock > 0 ? '📦 En stock' : '📭 Rupture'}
+                                ${prod.actif ? ' Actif' : ' Inactif'} 
+                                | ${prod.stock > 0 ? 'En stock' : ' Rupture'}
                             </div>
                         </div>
                         <div class="produit-info">
                             <div class="info-item">
-                                <span class="info-label">💰 Prix unitaire</span>
+                                <span class="info-label"> Prix unitaire</span>
                                 <span class="info-value">${prod.prix} €</span>
                             </div>
                             <div class="info-item">
-                                <span class="info-label">📦 Stock disponible</span>
+                                <span class="info-label"> Stock disponible</span>
                                 <span class="info-value">${prod.stock} unités</span>
                             </div>
                         </div>
                         <div class="actions">
-                            <button class="btn" onclick="modifierProduit(${prod.id})">✏️ Modifier</button>
-                            <button class="btn btn-danger" onclick="supprimerProduit(${prod.id})">🗑️ Supprimer</button>
+                            <button class="btn" onclick="modifierProduit(${prod.id})"> Modifier</button>
+                            <button class="btn btn-danger" onclick="supprimerProduit(${prod.id})"> Supprimer</button>
                         </div>
                     </div>
                 `).join('');
@@ -507,7 +507,7 @@
         // Actualiser les données
         async function actualiserDonnees() {
             await chargerProduits();
-            showSuccess('🔄 Données actualisées!');
+            showSuccess(' Données actualisées!');
         }
 
         // Fonctions utilitaires
