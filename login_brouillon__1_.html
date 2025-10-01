@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyShop | Login</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            width: 100%;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 0.5rem 0;
+        }
+
+        .nav-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            gap: 1.5rem;
+            margin: 0;
+            padding: 0;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-1px);
+        }
+
+        /* Login Container */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex: 1;
+            padding: 2rem;
+        }
+
+        .login-box {
+            width: 500px;
+            padding: 3.5rem;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .login-header {
+            margin-bottom: 2.5rem;
+        }
+
+        .login-header h2 {
+            color: #4a5568;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .login-header p {
+            color: #718096;
+            font-size: 1.1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.8rem;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.6rem;
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 1rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            outline: none;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+
+        input:focus {
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .password-input {
+            position: relative;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #718096;
+            font-size: 1.1rem;
+            padding: 0.5rem;
+        }
+
+        .toggle-password:hover {
+            color: #667eea;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .login-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .login-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .signup-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            color: white;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+            box-shadow: 0 4px 15px rgba(118, 75, 162, 0.3);
+        }
+
+        .signup-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(118, 75, 162, 0.4);
+        }
+
+        .signup-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .form-toggle {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .form-toggle p {
+            color: #718096;
+            font-size: 1rem;
+        }
+
+        .toggle-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .toggle-link:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+
+        .error {
+            margin-top: 1.5rem;
+            text-align: center;
+            color: #e53e3e;
+            background: #fed7d7;
+            padding: 1rem;
+            border-radius: 10px;
+            border-left: 4px solid #e53e3e;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                gap: 1rem;
+                flex-wrap: wrap;
+            }
+            
+            .nav-links a {
+                font-size: 0.9rem;
+                padding: 0.3rem 0.6rem;
+            }
+
+            .login-box {
+                width: 90%;
+                padding: 2.5rem;
+                margin: 1rem;
+            }
+            
+            .login-header h2 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- Navigation Bar -->
+        <nav class="navbar">
+            <div class="nav-content">
+                <ul class="nav-links">
+                    <li><a href="#">
+                        <i class="fas fa-home"></i> Home
+                    </a></li>
+                    <li><a href="#">
+                        <i class="fas fa-shopping-bag"></i> Shop
+                    </a></li>
+                    <li><a href="#">
+                        <i class="fas fa-info-circle"></i> About
+                    </a></li>
+                    <li><a href="#">
+                        <i class="fas fa-envelope"></i> Contact
+                    </a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Login Page -->
+        <div class="login-container">
+            <div class="login-box">
+                <div class="login-header">
+                    <h2>Welcome Back</h2>
+                    <p>Sign in to access your account</p>
+                </div>
+                
+                <!-- Login Form -->
+                <form @submit.prevent="handleLogin" v-if="!showSignup">
+                    <div class="form-group">
+                        <label for="username">Username or Email</label>
+                        <input
+                            v-model="loginForm.username"
+                            type="text"
+                            id="username"
+                            placeholder="Enter your username or email"
+                            required
+                        />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <div class="password-input">
+                            <input
+                                v-model="loginForm.password"
+                                :type="showPassword ? 'text' : 'password'"
+                                id="password"
+                                placeholder="Enter your password"
+                                required
+                            />
+                            <button 
+                                type="button" 
+                                class="toggle-password"
+                                @click="showPassword = !showPassword"
+                            >
+                                <i :class="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="login-btn" :disabled="loading">
+                        <span v-if="loading">
+                            <i class="fas fa-spinner fa-spin"></i> Logging in...
+                        </span>
+                        <span v-else>
+                            Sign In
+                        </span>
+                    </button>
+                </form>
+
+                <!-- Signup Form -->
+                <form @submit.prevent="handleSignup" v-else>
+                    <div class="form-group">
+                        <label for="signup-username">Username</label>
+                        <input
+                            v-model="signupForm.username"
+                            type="text"
+                            id="signup-username"
+                            placeholder="Choose a username"
+                            required
+                        />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signup-email">Email</label>
+                        <input
+                            v-model="signupForm.email"
+                            type="email"
+                            id="signup-email"
+                            placeholder="Enter your email"
+                            required
+                        />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signup-password">Password</label>
+                        <div class="password-input">
+                            <input
+                                v-model="signupForm.password"
+                                :type="showPassword ? 'text' : 'password'"
+                                id="signup-password"
+                                placeholder="Choose a password"
+                                required
+                            />
+                            <button 
+                                type="button" 
+                                class="toggle-password"
+                                @click="showPassword = !showPassword"
+                            >
+                                <i :class="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirm-password">Confirm Password</label>
+                        <input
+                            v-model="signupForm.password2"
+                            type="password"
+                            id="confirm-password"
+                            placeholder="Confirm your password"
+                            required
+                        />
+                    </div>
+
+                    <button type="submit" class="signup-btn" :disabled="loading">
+                        <span v-if="loading">
+                            <i class="fas fa-spinner fa-spin"></i> Creating Account...
+                        </span>
+                        <span v-else>
+                            Create Account
+                        </span>
+                    </button>
+                </form>
+
+                <div class="form-toggle">
+                    <p v-if="!showSignup">
+                        Don't have an account? 
+                        <a href="#" @click.prevent="showSignup = true" class="toggle-link">Sign up here</a>
+                    </p>
+                    <p v-else>
+                        Already have an account? 
+                        <a href="#" @click.prevent="showSignup = false" class="toggle-link">Sign in here</a>
+                    </p>
+                </div>
+
+                <p v-if="error" class="error">{{ error }}</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp, ref } = Vue;
+        
+        createApp({
+            setup() {
+                const showSignup = ref(false);
+                const showPassword = ref(false);
+                const loading = ref(false);
+                const error = ref('');
+
+                const loginForm = ref({
+                    username: '',
+                    password: ''
+                });
+
+                const signupForm = ref({
+                    username: '',
+                    email: '',
+                    password: '',
+                    password2: ''
+                });
+
+                const handleLogin = async () => {
+                    error.value = '';
+                    loading.value = true;
+
+                    // Simulate API call
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+
+                    if (loginForm.value.username && loginForm.value.password) {
+                        alert(`Login successful! Welcome back, ${loginForm.value.username}!`);
+                        // Here you would typically redirect or handle successful login
+                    } else {
+                        error.value = 'Please enter both username and password.';
+                    }
+
+                    loading.value = false;
+                };
+
+                const handleSignup = async () => {
+                    error.value = '';
+                    
+                    if (signupForm.value.password !== signupForm.value.password2) {
+                        error.value = 'Passwords do not match.';
+                        return;
+                    }
+
+                    loading.value = true;
+
+                    // Simulate API call
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+
+                    if (signupForm.value.username && signupForm.value.email && signupForm.value.password) {
+                        showSignup.value = false;
+                        alert('Account created successfully! You can now log in.');
+                        // Clear form
+                        signupForm.value = { username: '', email: '', password: '', password2: '' };
+                    } else {
+                        error.value = 'Please fill in all fields.';
+                    }
+
+                    loading.value = false;
+                };
+
+                return {
+                    showSignup,
+                    showPassword,
+                    loading,
+                    error,
+                    loginForm,
+                    signupForm,
+                    handleLogin,
+                    handleSignup
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
