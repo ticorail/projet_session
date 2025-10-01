@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mon Profil - ShopEasy</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: #f5f5f5;
+      color: #333;
+      line-height: 1.6;
+      transition: background 0.3s, color 0.3s;
+    }
+    body.dark-mode {
+      background: #121212;
+      color: #f0f0f0;
+    }
+    .header {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      padding: 2rem;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    body.dark-mode .card {
+      background: #1e1e1e;
+      color: #f0f0f0;
+    }
+    h2 { margin-bottom: 1rem; }
+    .section { margin-bottom: 2rem; }
+    .btn {
+      background: #667eea;
+      color: white;
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn:hover {
+      background: #556cd6;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="container">
+      <h1>Mon Profil - ShopEasy</h1>
+      <button id="toggle-theme" class="btn">🌙 Mode sombre</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="card section" id="infos-personnelles">
+      <h2>Informations personnelles</h2>
+      <p><strong>Nom d'utilisateur :</strong> {{ request.user.username }}</p>
+      <p><strong>Email :</strong> {{ request.user.email }}</p>
+      <p><strong>Téléphone :</strong> (à compléter)</p>
+    </div>
+
+    <div class="card section" id="adresses">
+      <h2>Adresses de livraison</h2>
+      <p>Adresse principale : 123 rue Exemple, Montréal</p>
+      <button class="btn">Modifier</button>
+    </div>
+
+    <div class="card section" id="paiement">
+      <h2>Méthodes de paiement</h2>
+      <p>Carte enregistrée : Visa **** 1234</p>
+      <button class="btn">Modifier</button>
+    </div>
+
+    <div class="card section" id="commandes">
+      <h2>Historique des commandes</h2>
+      <ul>
+        <li>Commande #1001 - 25 septembre 2025 - Livrée</li>
+        <li>Commande #1002 - 15 septembre 2025 - En cours</li>
+      </ul>
+      <button class="btn">Voir toutes mes commandes</button>
+    </div>
+  </div>
+
+  <script>
+    // Mode sombre
+    const toggle = document.getElementById('toggle-theme');
+    toggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      toggle.textContent = document.body.classList.contains('dark-mode')
+        ? "☀️ Mode clair"
+        : "🌙 Mode sombre";
+    });
+
+    // TODO: futur - Charger infos via API (comme admin.html)
+    // fetch('/api/profil/')
+    //   .then(res => res.json())
+    //   .then(data => {
+    //      document.getElementById('infos-personnelles').innerHTML = ...
+    //   });
+  </script>
+</body>
+</html>
