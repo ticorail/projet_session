@@ -38,7 +38,6 @@
       color: #f0f0f0;
     }
     h2 { margin-bottom: 1rem; }
-    .section { margin-bottom: 2rem; }
     .btn {
       background: #667eea;
       color: white;
@@ -47,8 +46,13 @@
       border-radius: 8px;
       cursor: pointer;
     }
-    .btn:hover {
-      background: #556cd6;
+    .btn:hover { background: #556cd6; }
+    .formulaire input {
+      width: 100%;
+      padding: 0.5rem;
+      margin-bottom: 0.5rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
     }
   </style>
 </head>
@@ -61,32 +65,22 @@
   </div>
 
   <div class="container">
+
+    <!-- Section infos personnelles -->
     <div class="card section" id="infos-personnelles">
       <h2>Informations personnelles</h2>
       <p><strong>Nom d'utilisateur :</strong> {{ request.user.username }}</p>
       <p><strong>Email :</strong> {{ request.user.email }}</p>
-      <p><strong>Téléphone :</strong> (à compléter)</p>
-    </div>
+      <p><strong>Téléphone :</strong> {{ profile.phone|default:"Non renseigné" }}</p>
+      <p><strong>Adresse :</strong> {{ profile.address|default:"Non renseignée" }}</p>
 
-    <div class="card section" id="adresses">
-      <h2>Adresses de livraison</h2>
-      <p>Adresse principale : 123 rue Exemple, Montréal</p>
-      <button class="btn">Modifier</button>
-    </div>
-
-    <div class="card section" id="paiement">
-      <h2>Méthodes de paiement</h2>
-      <p>Carte enregistrée : Visa **** 1234</p>
-      <button class="btn">Modifier</button>
-    </div>
-
-    <div class="card section" id="commandes">
-      <h2>Historique des commandes</h2>
-      <ul>
-        <li>Commande #1001 - 25 septembre 2025 - Livrée</li>
-        <li>Commande #1002 - 15 septembre 2025 - En cours</li>
-      </ul>
-      <button class="btn">Voir toutes mes commandes</button>
+      <!-- Formulaire -->
+      <form method="post">
+        {% csrf_token %}
+        <input type="text" name="phone" placeholder="Téléphone" value="{{ profile.phone }}">
+        <input type="text" name="address" placeholder="Adresse" value="{{ profile.address }}">
+        <button type="submit" class="btn">Enregistrer</button>
+      </form>
     </div>
   </div>
 
@@ -99,13 +93,6 @@
         ? "☀️ Mode clair"
         : "🌙 Mode sombre";
     });
-
-    // TODO: futur - Charger infos via API (comme admin.html)
-    // fetch('/api/profil/')
-    //   .then(res => res.json())
-    //   .then(data => {
-    //      document.getElementById('infos-personnelles').innerHTML = ...
-    //   });
   </script>
 </body>
 </html>

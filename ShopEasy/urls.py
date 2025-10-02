@@ -1,18 +1,29 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from .views import ProduitViewSet, admin_interface
+from .views import (
+    ProduitViewSet,
+    admin_interface,
+    profile_view,
+    UserProfileDetail,
+)
 
-# Création du router pour l'API
+# Router DRF pour l’API Produits
 router = DefaultRouter()
 router.register(r'produits', ProduitViewSet)
 
 urlpatterns = [
-    # Interface d'administration moderne
+    # Interface admin produits (ton admin.html custom)
     path('', admin_interface, name='admin_interface'),
-    
-    # API REST
+
+    # Profil utilisateur (page web avec formulaire)
+    path('profile/', profile_view, name='profile'),
+
+    # API Produits
     path('api/', include(router.urls)),
-    
-    # Authentification API
-    path('api-auth/', include('rest_framework.urls', namespace='rest_framework'))
+
+    # API Profil utilisateur
+    path('api/profile/', UserProfileDetail.as_view(), name='api-profile'),
+
+    # Auth API (login/logout DRF)
+    path('api-auth/', include('rest_framework.urls', namespace='rest_framework')),
 ]
