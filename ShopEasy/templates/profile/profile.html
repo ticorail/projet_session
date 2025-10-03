@@ -3,96 +3,118 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mon Profil - ShopEasy</title>
+  <title>Profil utilisateur - ShopEasy</title>
   <style>
     body {
-      font-family: 'Segoe UI', Tahoma, sans-serif;
-      background: #f5f5f5;
+      font-family: 'Segoe UI', sans-serif;
+      background: #f7f9fc;
       color: #333;
-      line-height: 1.6;
-      transition: background 0.3s, color 0.3s;
+      margin: 0;
+      padding: 0;
     }
-    body.dark-mode {
-      background: #121212;
-      color: #f0f0f0;
-    }
-    .header {
+    header {
       background: linear-gradient(135deg, #667eea, #764ba2);
       color: white;
-      padding: 2rem;
+      padding: 20px;
+      text-align: center;
     }
     .container {
-      max-width: 1000px;
-      margin: 0 auto;
-      padding: 2rem;
-    }
-    .card {
+      max-width: 900px;
+      margin: 40px auto;
       background: white;
+      padding: 30px;
       border-radius: 12px;
-      padding: 2rem;
-      margin-bottom: 2rem;
-      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
     }
-    body.dark-mode .card {
-      background: #1e1e1e;
-      color: #f0f0f0;
+    h2 {
+      border-bottom: 2px solid #667eea;
+      padding-bottom: 5px;
+      margin-bottom: 20px;
     }
-    h2 { margin-bottom: 1rem; }
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    label {
+      font-weight: bold;
+    }
+    input {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+    }
+    input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 5px rgba(102,126,234,0.3);
+    }
     .btn {
-      background: #667eea;
+      background-color: #667eea;
       color: white;
-      padding: 0.5rem 1rem;
       border: none;
+      padding: 10px 15px;
       border-radius: 8px;
       cursor: pointer;
+      transition: 0.3s;
     }
-    .btn:hover { background: #556cd6; }
-    .formulaire input {
-      width: 100%;
-      padding: 0.5rem;
-      margin-bottom: 0.5rem;
-      border-radius: 6px;
-      border: 1px solid #ccc;
+    .btn:hover {
+      background-color: #556cd6;
+    }
+    .logout {
+      display: block;
+      text-align: center;
+      margin-top: 20px;
+    }
+    .logout a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: bold;
     }
   </style>
 </head>
 <body>
-  <div class="header">
-    <div class="container">
-      <h1>Mon Profil - ShopEasy</h1>
-      <button id="toggle-theme" class="btn">🌙 Mode sombre</button>
-    </div>
-  </div>
+  <header>
+    <h1>Mon Profil - ShopEasy</h1>
+  </header>
 
   <div class="container">
+    <h2>Informations personnelles</h2>
+    <p><strong>Nom d’utilisateur :</strong> {{ request.user.username }}</p>
+    <p><strong>Email :</strong> {{ request.user.email }}</p>
 
-    <!-- Section infos personnelles -->
-    <div class="card section" id="infos-personnelles">
-      <h2>Informations personnelles</h2>
-      <p><strong>Nom d'utilisateur :</strong> {{ request.user.username }}</p>
-      <p><strong>Email :</strong> {{ request.user.email }}</p>
-      <p><strong>Téléphone :</strong> {{ profile.phone|default:"Non renseigné" }}</p>
-      <p><strong>Adresse :</strong> {{ profile.address|default:"Non renseignée" }}</p>
+    <form method="post">
+      {% csrf_token %}
+      <label>Téléphone :</label>
+      <input type="tel" name="telephone" pattern="[0-9]{10}" placeholder="Ex: 0612345678" value="{{ profile.telephone }}">
 
-      <!-- Formulaire -->
-      <form method="post">
-        {% csrf_token %}
-        <input type="text" name="phone" placeholder="Téléphone" value="{{ profile.phone }}">
-        <input type="text" name="address" placeholder="Adresse" value="{{ profile.address }}">
-        <button type="submit" class="btn">Enregistrer</button>
-      </form>
+      <label>Adresse :</label>
+      <input type="text" name="adresse" placeholder="Ex: 12 rue de Paris" value="{{ profile.adresse }}">
+
+      <label>Ville :</label>
+      <input type="text" name="ville" placeholder="Ex: Montréal" value="{{ profile.ville }}">
+
+      <label>Code postal :</label>
+      <input type="text" name="code_postal" pattern="[A-Za-z0-9]{4,10}" placeholder="Ex: H2X 1Y4" value="{{ profile.code_postal }}">
+
+      <h2>Méthode de paiement</h2>
+
+      <label>Numéro de carte :</label>
+      <input type="text" name="carte_numero" pattern="[0-9]{16}" maxlength="16" placeholder="Ex: 1234567812345678" value="{{ profile.carte_numero }}">
+
+      <label>Date d’expiration :</label>
+      <input type="text" name="carte_expiration" pattern="[0-9]{2}/[0-9]{2}" placeholder="MM/AA" value="{{ profile.carte_expiration }}">
+
+      <label>Code CVV :</label>
+      <input type="text" name="carte_cvv" pattern="[0-9]{3,4}" maxlength="4" placeholder="Ex: 123" value="{{ profile.carte_cvv }}">
+
+      <button type="submit" class="btn">💾 Enregistrer les modifications</button>
+    </form>
+
+    <div class="logout">
+      <a href="{% url 'logout' %}">🚪 Se déconnecter</a>
     </div>
   </div>
-
-  <script>
-    // Mode sombre
-    const toggle = document.getElementById('toggle-theme');
-    toggle.addEventListener('click', () => {
-      document.body.classList.toggle('dark-mode');
-      toggle.textContent = document.body.classList.contains('dark-mode')
-        ? "☀️ Mode clair"
-        : "🌙 Mode sombre";
-    });
-  </script>
 </body>
 </html>
