@@ -9,6 +9,6 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('ShopEasy.urls')),  # ← ton app principale
 
-    # ✅ Ajoute cette ligne pour activer les pages de login/logout par défaut
+    #  Ajoute cette ligne pour activer les pages de login/logout par défaut
     path('accounts/', include('django.contrib.auth.urls')),
 ]
