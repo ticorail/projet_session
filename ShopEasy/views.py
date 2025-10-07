@@ -2,8 +2,8 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from rest_framework import viewsets, generics, permissions
-from .models import Produit, UserProfile
-from .serializers import ProduitSerializer, UserProfileSerializer
+from ShopEasy.models import Produit, UserProfile
+from ShopEasy.serializers import ProduitSerializer, UserProfileSerializer
 
 
 # ===============================
@@ -36,7 +36,7 @@ def profile_view(request):
         profile.carte_cvv = request.POST.get("carte_cvv", profile.carte_cvv)
 
         profile.save()
-        messages.success(request, "✅ Profil mis à jour avec succès !")
+        messages.success(request, "Profil mis à jour avec succès !")
         return redirect("profile")
 
     return render(request, "profile/profile.html", {

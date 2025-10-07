@@ -7,8 +7,8 @@ admin.site.index_title = "Tableau de bord"
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include('ShopEasy.urls')),  # ← ton app principale
+    path('', include('ShopEasy.urls')),  #app principale
 
-    # ✅ Ajoute cette ligne pour activer les pages de login/logout par défaut
+    # Activer les pages de login/logout par défaut
     path('accounts/', include('django.contrib.auth.urls')),
 ]
