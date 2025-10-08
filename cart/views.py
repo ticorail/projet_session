@@ -1,67 +1,85 @@
-from django.shortcuts import render
-
-# Create your views here.
 from rest_framework import viewsets, status
 from rest_framework.response import Response
-from rest_framework.decorators import action
-from django.shortcuts import get_object_or_404
+from rest_framework.permissions import IsAuthenticatedOrReadOnly
 from .models import Panier, ArticlePanier
 from ShopEasy.models import Produit
 from .serializers import PanierSerializer
 
 
 class PanierViewSet(viewsets.ViewSet):
+    permission_classes = [IsAuthenticatedOrReadOnly]
 
-    def _get_user_or_none(self, request):
-        """Retourne l’utilisateur s’il est connecté, sinon None."""
-        return request.user if request.user.is_authenticated else None
-
+    # ========== 1️⃣ LISTER LE PANIER ==========
     def list(self, request):
-        user = self._get_user_or_none(request)
-        if user:
-            panier, _ = Panier.objects.get_or_create(user=user)
-        else:
-            # Panier temporaire pour utilisateur anonyme
-            panier = Panier(user=None)
-            panier.save()
-
+        panier, _ = Panier.objects.get_or_create(user=request.user)
         serializer = PanierSerializer(panier)
         return Response(serializer.data)
 
-    @action(detail=False, methods=['post'])
+    # ========== 2️⃣ AJOUTER UN PRODUIT ==========
     def ajouter(self, request):
-        user = self._get_user_or_none(request)
-        if not user:
-            return Response({"error": "Vous devez être connecté pour ajouter un produit."}, status=401)
+        produit_id = request.data.get("produit_id")
+        quantite = int(request.data.get("quantite", 1))
 
-        produit_id = request.data.get('produit_id')
-        quantite = int(request.data.get('quantite', 1))
-        produit = get_object_or_404(Produit, id=produit_id)
+        if not produit_id:
+            return Response({"error": "produit_id requis"}, status=status.HTTP_400_BAD_REQUEST)
 
-        panier, _ = Panier.objects.get_or_create(user=user)
+        try:
+            produit = Produit.objects.get(id=produit_id)
+        except Produit.DoesNotExist:
+            return Response({"error": "Produit introuvable"}, status=status.HTTP_404_NOT_FOUND)
+
+        panier, _ = Panier.objects.get_or_create(user=request.user)
         article, created = ArticlePanier.objects.get_or_create(panier=panier, produit=produit)
-        article.quantite = article.quantite + quantite if not created else quantite
+
+        # Si l'article existe déjà, on incrémente la quantité
+        if not created:
+            article.quantite += quantite
+        else:
+            article.quantite = quantite
         article.save()
 
-        return Response({"message": "Produit ajouté au panier."}, status=200)
+        return Response(PanierSerializer(panier).data, status=status.HTTP_200_OK)
 
-    @action(detail=False, methods=['post'])
-    def retirer(self, request):
-        user = self._get_user_or_none(request)
-        if not user:
-            return Response({"error": "Vous devez être connecté."}, status=401)
+    # ========== 3️⃣ SUPPRIMER UN PRODUIT ==========
+    def supprimer(self, request):
+        produit_id = request.data.get("produit_id")
 
-        panier = get_object_or_404(Panier, user=user)
-        produit_id = request.data.get('produit_id')
-        panier.items.filter(produit_id=produit_id).delete()
-        return Response({"message": "Produit retiré du panier."}, status=200)
+        if not produit_id:
+            return Response({"error": "produit_id requis"}, status=status.HTTP_400_BAD_REQUEST)
 
-    @action(detail=False, methods=['post'])
+        panier, _ = Panier.objects.get_or_create(user=request.user)
+        try:
+            article = ArticlePanier.objects.get(panier=panier, produit_id=produit_id)
+            article.delete()
+        except ArticlePanier.DoesNotExist:
+            return Response({"error": "Article non trouvé"}, status=status.HTTP_404_NOT_FOUND)
+
+        return Response(PanierSerializer(panier).data, status=status.HTTP_200_OK)
+
+    # ========== 4️⃣ MODIFIER LA QUANTITÉ ==========
+    def modifier(self, request):
+        produit_id = request.data.get("produit_id")
+        nouvelle_quantite = int(request.data.get("quantite", 1))
+
+        if not produit_id:
+            return Response({"error": "produit_id requis"}, status=status.HTTP_400_BAD_REQUEST)
+
+        panier, _ = Panier.objects.get_or_create(user=request.user)
+
+        try:
+            article = ArticlePanier.objects.get(panier=panier, produit_id=produit_id)
+            if nouvelle_quantite <= 0:
+                article.delete()
+            else:
+                article.quantite = nouvelle_quantite
+                article.save()
+        except ArticlePanier.DoesNotExist:
+            return Response({"error": "Article non trouvé"}, status=status.HTTP_404_NOT_FOUND)
+
+        return Response(PanierSerializer(panier).data, status=status.HTTP_200_OK)
+
+    # ========== 5️⃣ VIDER LE PANIER ==========
     def vider(self, request):
-        user = self._get_user_or_none(request)
-        if not user:
-            return Response({"error": "Vous devez être connecté."}, status=401)
-
-        panier = get_object_or_404(Panier, user=user)
+        panier, _ = Panier.objects.get_or_create(user=request.user)
         panier.items.all().delete()
-        return Response({"message": "Panier vidé."}, status=200)
+        return Response(PanierSerializer(panier).data, status=status.HTTP_200_OK)
