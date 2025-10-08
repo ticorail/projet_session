@@ -1,112 +1,78 @@
 <template>
   <div class="panier-container">
-    <h2>Mon Panier</h2>
+    <h1>🛒 Votre Panier</h1>
 
-    <div v-if="store.items.length === 0">Votre panier est vide.</div>
+    <div v-if="items.length === 0" class="empty">Votre panier est vide.</div>
 
-    <ul v-else>
-      <li v-for="item in store.items" :key="item.id">
+    <div v-else>
+      <div v-for="item in items" :key="item.id" class="cart-item">
         <span>
-          {{ item.produit ? item.produit.nom : item.nom }} - Quantité:
-          {{ item.quantite }} - Prix:
-          {{ item.produit ? item.produit.prix : item.prix }} $
+          {{ item.nom }} - Quantité: {{ item.quantite }} - Prix:
+          {{ item.prix }}$
         </span>
-
         <div class="buttons">
           <button @click="diminuer(item)">-</button>
           <button @click="augmenter(item)">+</button>
-          <button @click="retirer(item)">Supprimer</button>
         </div>
-      </li>
-    </ul>
+      </div>
 
-    <div v-if="store.items.length > 0" class="total">
-      Total: {{ store.total }} $
+      <p class="total">Total: {{ totalPrix }}$</p>
+      <button class="vider-btn" @click="viderPanier">Vider le panier</button>
     </div>
-
-    <button v-if="store.items.length > 0" @click="vider">
-      Vider le panier
-    </button>
   </div>
 </template>
 
 <script>
-import { usePanierStore } from "../stores/panier";
+import { usePanierStore } from "@/stores/panier";
+import { computed } from "vue";
 
 export default {
-  name: "PanierComponent",
+  name: "PanierPage",
   setup() {
-    const store = usePanierStore();
+    const panierStore = usePanierStore();
 
-    const augmenter = (item) => {
-      item.quantite += 1;
-      calculerTotal();
+    const items = computed(() => panierStore.items);
+    const totalArticles = computed(() => panierStore.totalArticles);
+    const totalPrix = computed(() => panierStore.totalPrix);
+
+    const augmenter = (item) => panierStore.ajouterProduit(item);
+    const diminuer = (item) => panierStore.diminuerProduit(item);
+    const viderPanier = () => panierStore.viderPanier();
+
+    return {
+      items,
+      totalArticles,
+      totalPrix,
+      augmenter,
+      diminuer,
+      viderPanier,
     };
-
-    const diminuer = (item) => {
-      if (item.quantite > 1) {
-        item.quantite -= 1;
-      } else {
-        retirer(item);
-      }
-      calculerTotal();
-    };
-
-    const retirer = (item) => {
-      store.items = store.items.filter((i) => i.id !== item.id);
-      calculerTotal();
-    };
-
-    const vider = () => {
-      store.items = [];
-      store.total = 0;
-    };
-
-    const calculerTotal = () => {
-      store.total = store.items.reduce((acc, item) => {
-        const prix = item.produit ? item.produit.prix : item.prix;
-        return acc + prix * item.quantite;
-      }, 0);
-    };
-
-    return { store, augmenter, diminuer, retirer, vider };
   },
 };
 </script>
 
-<style>
+<style scoped>
 .panier-container {
-  max-width: 600px;
-  margin: 30px auto;
+  max-width: 500px;
+  margin: 20px auto;
+  padding: 15px;
+  background-color: #fefefe;
+  border: 1px solid #ccc;
+  border-radius: 8px;
 }
 
-ul {
-  list-style: none;
-  padding: 0;
-}
-
-li {
-  margin: 10px 0;
+.cart-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: #f3f3f3;
-  padding: 10px;
-  border-radius: 4px;
+  margin-bottom: 10px;
 }
 
 .buttons button {
   margin-left: 5px;
   padding: 3px 8px;
-  background-color: #42b983;
-  color: white;
-  border: none;
-  border-radius: 4px;
+  font-size: 14px;
   cursor: pointer;
-}
-
-.buttons button:hover {
-  background-color: #369870;
 }
 
 .total {
@@ -114,17 +80,15 @@ li {
   margin-top: 15px;
 }
 
-button {
-  margin-top: 15px;
+.vider-btn {
+  margin-top: 10px;
   padding: 5px 10px;
-  background-color: #ff4d4f;
-  color: white;
-  border: none;
-  border-radius: 4px;
   cursor: pointer;
 }
 
-button:hover {
-  background-color: #cc0000;
+.empty {
+  text-align: center;
+  color: #888;
+  padding: 20px 0;
 }
 </style>

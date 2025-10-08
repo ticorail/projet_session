@@ -4,50 +4,56 @@ import axios from "axios";
 export const usePanierStore = defineStore("panier", {
   state: () => ({
     items: [],
-    total: 0,
-    loading: false,
   }),
-
+  getters: {
+    totalArticles: (state) =>
+      state.items.reduce((acc, item) => acc + item.quantite, 0),
+    totalPrix: (state) =>
+      state.items.reduce((acc, item) => acc + item.prix * item.quantite, 0),
+  },
   actions: {
     async fetchPanier() {
-      this.loading = true;
       try {
-        const res = await axios.get("http://127.0.0.1:8000/api/panier/");
-        this.items = res.data.items;
-        this.total = res.data.total;
+        const response = await axios.get("http://127.0.0.1:8000/api/panier/");
+        this.items = response.data.items;
       } catch (err) {
         console.error("Erreur API:", err);
-      } finally {
-        this.loading = false;
       }
     },
+    async ajouterProduit(produit) {
+      const index = this.items.findIndex((i) => i.id === produit.id);
+      if (index !== -1) {
+        this.items[index].quantite += 1;
+      } else {
+        this.items.push({ ...produit, quantite: 1 });
+      }
 
-    async ajouter(produit_id, quantite = 1) {
-      await axios.post("http://127.0.0.1:8000/api/panier/ajouter/", {
-        produit_id,
-        quantite,
-      });
-      await this.fetchPanier();
+      try {
+        await axios.post("http://127.0.0.1:8000/api/panier/", {
+          produit_id: produit.id,
+          quantite: 1,
+        });
+      } catch (err) {
+        console.error("Erreur API:", err);
+      }
     },
+    async supprimerProduit(item) {
+      this.items = this.items.filter((i) => i.id !== item.id);
 
-    async modifier(produit_id, quantite) {
-      await axios.patch("http://127.0.0.1:8000/api/panier/modifier/", {
-        produit_id,
-        quantite,
-      });
-      await this.fetchPanier();
+      try {
+        await axios.delete(`http://127.0.0.1:8000/api/panier/${item.id}/`);
+      } catch (err) {
+        console.error("Erreur API:", err);
+      }
     },
+    async viderPanier() {
+      this.items = [];
 
-    async retirer(produit_id) {
-      await axios.post("http://127.0.0.1:8000/api/panier/supprimer/", {
-        produit_id,
-      });
-      await this.fetchPanier();
-    },
-
-    async vider() {
-      await axios.post("http://127.0.0.1:8000/api/panier/vider/");
-      await this.fetchPanier();
+      try {
+        await axios.delete("http://127.0.0.1:8000/api/panier/vider/");
+      } catch (err) {
+        console.error("Erreur API:", err);
+      }
     },
   },
 });

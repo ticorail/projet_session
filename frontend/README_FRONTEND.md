@@ -111,3 +111,7 @@ Puis, dans le navigateur :
 
 * [http://127.0.0.1:8000/api/produits/](http://127.0.0.1:8000/api/produits/) → devrait afficher la liste JSON des produits
 * [http://localhost:8080](http://localhost:8080/) → affiche le frontend connecté au panier
+
+
+### Crédits icônes
+Add to cart icons created by [Freepik - Flaticon](https://www.flaticon.com/free-icons/add-to-cart)

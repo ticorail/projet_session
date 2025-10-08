@@ -1,91 +1,56 @@
 <template>
-  <div class="products-container">
-    <h2>Produits</h2>
-    <ul>
-      <li v-for="product in products" :key="product.id">
-        <span> {{ product.nom }} - Prix: {{ product.prix }} $ </span>
-        <button @click="addToCart(product.id)">Ajouter au panier</button>
-      </li>
-    </ul>
+  <div>
+    <h1>Nos Produits</h1>
+
+    <div class="products">
+      <div v-for="produit in produits" :key="produit.id" class="product-card">
+        <h3>{{ produit.nom }}</h3>
+        <p>Prix: {{ produit.prix }}$</p>
+        <button @click="ajouter(produit)">Ajouter au panier</button>
+      </div>
+    </div>
   </div>
 </template>
 
 <script>
-import { usePanierStore } from "../stores/panier";
+import { usePanierStore } from "@/stores/panier";
 
 export default {
-  name: "ProductsComponent", // <- nom multi-mots requis par ESLint
-  data() {
-    return {
-      // Produits simulés pour la démo
-      products: [
-        { id: 1, nom: "Produit A", prix: 10 },
-        { id: 2, nom: "Produit B", prix: 20 },
-        { id: 3, nom: "Produit C", prix: 15 },
-      ],
-    };
-  },
+  name: "ProductsPage",
   setup() {
-    const store = usePanierStore();
+    const panierStore = usePanierStore();
 
-    const addToCart = (productId) => {
-      // Vérifie si le produit existe déjà dans le panier
-      const product = store.items.find((item) => item.id === productId);
-      if (product) {
-        product.quantite += 1;
-      } else {
-        const prod = {
-          id: productId,
-          nom: "Produit " + String.fromCharCode(64 + productId), // A, B, C
-          quantite: 1,
-          prix: store.items.find((i) => i.id === productId)?.prix || 10,
-        };
-        store.items.push(prod);
-      }
+    const produits = [
+      { id: 1, nom: "Produit A", prix: 10 },
+      { id: 2, nom: "Produit B", prix: 20 },
+      { id: 3, nom: "Produit C", prix: 30 },
+    ];
 
-      // Calcul du total
-      store.total = store.items.reduce(
-        (acc, item) => acc + item.prix * item.quantite,
-        0
-      );
+    const ajouter = (produit) => {
+      panierStore.ajouterProduit(produit);
     };
 
-    return { addToCart, store };
+    return { produits, ajouter };
   },
 };
 </script>
 
-<style>
-.products-container {
-  max-width: 600px;
-  margin: 30px auto;
-}
-
-ul {
-  list-style: none;
-  padding: 0;
-}
-
-li {
-  margin: 10px 0;
+<style scoped>
+.products {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background-color: #f3f3f3;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.product-card {
+  border: 1px solid #ccc;
   padding: 10px;
-  border-radius: 4px;
+  width: 150px;
+  border-radius: 5px;
+  text-align: center;
 }
-
 button {
+  margin-top: 5px;
   padding: 5px 10px;
-  background-color: #42b983;
-  color: white;
-  border: none;
-  border-radius: 4px;
   cursor: pointer;
-}
-
-button:hover {
-  background-color: #369870;
 }
 </style>
