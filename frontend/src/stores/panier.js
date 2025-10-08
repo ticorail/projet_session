@@ -7,6 +7,7 @@ export const usePanierStore = defineStore("panier", {
     total: 0,
     loading: false,
   }),
+
   actions: {
     async fetchPanier() {
       this.loading = true;
@@ -21,25 +22,32 @@ export const usePanierStore = defineStore("panier", {
       }
     },
 
-    async addItem(productId, quantity) {
-      try {
-        await axios.post("http://127.0.0.1:8000/api/panier/ajouter/", {
-          product_id: productId,
-          quantity: quantity,
-        });
-      } catch (err) {
-        console.error("Erreur ajout au panier:", err);
-      }
+    async ajouter(produit_id, quantite = 1) {
+      await axios.post("http://127.0.0.1:8000/api/panier/ajouter/", {
+        produit_id,
+        quantite,
+      });
+      await this.fetchPanier();
     },
 
-    async removeItem(productId) {
-      try {
-        await axios.post("http://127.0.0.1:8000/api/panier/supprimer/", {
-          product_id: productId,
-        });
-      } catch (err) {
-        console.error("Erreur suppression du panier:", err);
-      }
+    async modifier(produit_id, quantite) {
+      await axios.patch("http://127.0.0.1:8000/api/panier/modifier/", {
+        produit_id,
+        quantite,
+      });
+      await this.fetchPanier();
+    },
+
+    async retirer(produit_id) {
+      await axios.post("http://127.0.0.1:8000/api/panier/supprimer/", {
+        produit_id,
+      });
+      await this.fetchPanier();
+    },
+
+    async vider() {
+      await axios.post("http://127.0.0.1:8000/api/panier/vider/");
+      await this.fetchPanier();
     },
   },
 });

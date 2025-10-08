@@ -1,20 +1,32 @@
 <template>
   <div class="panier-container">
     <h2>Mon Panier</h2>
-    <div v-if="store.loading">Chargement...</div>
-    <div v-else>
-      <div v-if="store.items.length === 0">Votre panier est vide.</div>
-      <ul>
-        <li v-for="item in store.items" :key="item.id">
-          <span>
-            {{ item.nom }} - Quantité: {{ item.quantite }} - Prix:
-            {{ item.prix }} $
-          </span>
-          <button @click="removeFromCart(item.id)">❌</button>
-        </li>
-      </ul>
-      <p class="total">Total: {{ store.total }} $</p>
+
+    <div v-if="store.items.length === 0">Votre panier est vide.</div>
+
+    <ul v-else>
+      <li v-for="item in store.items" :key="item.id">
+        <span>
+          {{ item.produit ? item.produit.nom : item.nom }} - Quantité:
+          {{ item.quantite }} - Prix:
+          {{ item.produit ? item.produit.prix : item.prix }} $
+        </span>
+
+        <div class="buttons">
+          <button @click="diminuer(item)">-</button>
+          <button @click="augmenter(item)">+</button>
+          <button @click="retirer(item)">Supprimer</button>
+        </div>
+      </li>
+    </ul>
+
+    <div v-if="store.items.length > 0" class="total">
+      Total: {{ store.total }} $
     </div>
+
+    <button v-if="store.items.length > 0" @click="vider">
+      Vider le panier
+    </button>
   </div>
 </template>
 
@@ -25,31 +37,47 @@ export default {
   name: "PanierComponent",
   setup() {
     const store = usePanierStore();
-    store.fetchPanier();
 
-    const removeFromCart = async (id) => {
-      await store.removeItem(id);
-      await store.fetchPanier();
+    const augmenter = (item) => {
+      item.quantite += 1;
+      calculerTotal();
     };
 
-    return { store, removeFromCart };
+    const diminuer = (item) => {
+      if (item.quantite > 1) {
+        item.quantite -= 1;
+      } else {
+        retirer(item);
+      }
+      calculerTotal();
+    };
+
+    const retirer = (item) => {
+      store.items = store.items.filter((i) => i.id !== item.id);
+      calculerTotal();
+    };
+
+    const vider = () => {
+      store.items = [];
+      store.total = 0;
+    };
+
+    const calculerTotal = () => {
+      store.total = store.items.reduce((acc, item) => {
+        const prix = item.produit ? item.produit.prix : item.prix;
+        return acc + prix * item.quantite;
+      }, 0);
+    };
+
+    return { store, augmenter, diminuer, retirer, vider };
   },
 };
 </script>
 
 <style>
 .panier-container {
-  max-width: 500px;
+  max-width: 600px;
   margin: 30px auto;
-  padding: 20px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  background-color: #f9f9f9;
-}
-
-h2 {
-  text-align: center;
-  color: #2c3e50;
 }
 
 ul {
@@ -62,14 +90,14 @@ li {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: #fff;
-  padding: 8px 10px;
+  background-color: #f3f3f3;
+  padding: 10px;
   border-radius: 4px;
-  border: 1px solid #ddd;
 }
 
-button {
-  padding: 4px 8px;
+.buttons button {
+  margin-left: 5px;
+  padding: 3px 8px;
   background-color: #42b983;
   color: white;
   border: none;
@@ -77,14 +105,26 @@ button {
   cursor: pointer;
 }
 
-button:hover {
+.buttons button:hover {
   background-color: #369870;
 }
 
 .total {
   font-weight: bold;
   margin-top: 15px;
-  text-align: right;
-  color: #2c3e50;
+}
+
+button {
+  margin-top: 15px;
+  padding: 5px 10px;
+  background-color: #ff4d4f;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #cc0000;
 }
 </style>

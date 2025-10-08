@@ -14,7 +14,7 @@
 import { usePanierStore } from "../stores/panier";
 
 export default {
-  name: "ProductsComponent",
+  name: "ProductsComponent", // <- nom multi-mots requis par ESLint
   data() {
     return {
       // Produits simulés pour la démo
@@ -29,7 +29,7 @@ export default {
     const store = usePanierStore();
 
     const addToCart = (productId) => {
-      // Ici on simule l'ajout en modifiant directement le store
+      // Vérifie si le produit existe déjà dans le panier
       const product = store.items.find((item) => item.id === productId);
       if (product) {
         product.quantite += 1;
@@ -43,7 +43,7 @@ export default {
         store.items.push(prod);
       }
 
-      // Calculer le total
+      // Calcul du total
       store.total = store.items.reduce(
         (acc, item) => acc + item.prix * item.quantite,
         0
