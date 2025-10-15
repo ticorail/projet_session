@@ -1,8 +1,12 @@
+// Fichier : src/router/index.js
+
 import { createRouter, createWebHistory } from "vue-router";
-import Products from "../components/Products.vue";
+// Import du composant renommé
+import Products from "../components/ShopProducts.vue";
 import PanierComponent from "../components/Panier.vue";
 
 const routes = [
+  // Utilisation du composant renommé
   { path: "/", component: Products },
   { path: "/panier", component: PanierComponent },
 ];

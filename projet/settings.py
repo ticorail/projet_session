@@ -157,3 +157,25 @@ REST_FRAMEWORK = {
         'rest_framework.authentication.SessionAuthentication',
     ],
 }
+# Fichier : projet/settings.py (Mettez à jour la section CORS)
+
+# ... (toutes les lignes du début restent inchangées)
+
+# ======================
+# CORS (Cross-Origin Resource Sharing)
+# ======================
+
+CORS_ALLOWED_ORIGINS = [
+    # AJOUT DU PORT 8080 (où votre frontend tourne actuellement)
+    "http://localhost:8080", 
+    "http://127.0.0.1:8080", 
+    
+    # Ports de secours/historiques
+    "http://localhost:5173", 
+    "http://127.0.0.1:5173",
+    "http://localhost:8081",
+    "http://127.0.0.1:8081",
+]
+
+# Ceci est NECESSAIRE pour permettre l'envoi de cookies de session (panier invité)
+CORS_ALLOW_CREDENTIALS = True

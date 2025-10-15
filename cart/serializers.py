@@ -1,3 +1,5 @@
+# Fichier : cart/serializers.py
+
 from rest_framework import serializers
 from .models import Panier, ArticlePanier
 from ShopEasy.models import Produit
@@ -16,6 +18,7 @@ class ProduitSerializer(serializers.ModelSerializer):
 # ARTICLE DU PANIER
 # =====================
 class ArticlePanierSerializer(serializers.ModelSerializer):
+    # L'objet produit complet est inclus
     produit = ProduitSerializer(read_only=True)
     sous_total = serializers.SerializerMethodField()
 

@@ -7,12 +7,13 @@
     <div v-else>
       <div v-for="item in items" :key="item.id" class="cart-item">
         <span>
-          {{ item.nom }} - Quantité: {{ item.quantite }} - Prix:
-          {{ item.prix }}$
+          {{ item.produit.nom }} - Quantité: {{ item.quantite }} - Prix:
+          {{ item.produit.prix }}$
         </span>
         <div class="buttons">
-          <button @click="diminuer(item)">-</button>
-          <button @click="augmenter(item)">+</button>
+          <button @click="diminuer(item.produit.id)">-</button>
+          <button @click="augmenter(item.produit.id)">+</button>
+          <button @click="supprimer(item.produit.id)">🗑️</button>
         </div>
       </div>
 
@@ -32,26 +33,27 @@ export default {
     const panierStore = usePanierStore();
 
     const items = computed(() => panierStore.items);
-    const totalArticles = computed(() => panierStore.totalArticles);
+    // totalArticles est défini dans MiniCart.vue, pas besoin ici
     const totalPrix = computed(() => panierStore.totalPrix);
 
-    const augmenter = (item) => panierStore.ajouterProduit(item);
-    const diminuer = (item) => panierStore.diminuerProduit(item);
+    const augmenter = (produitId) => panierStore.ajouterProduit(produitId);
+    const diminuer = (produitId) => panierStore.diminuerProduit(produitId);
+    const supprimer = (produitId) => panierStore.supprimerProduit(produitId);
     const viderPanier = () => panierStore.viderPanier();
 
     return {
       items,
-      totalArticles,
       totalPrix,
       augmenter,
       diminuer,
+      supprimer,
       viderPanier,
     };
   },
 };
 </script>
-
 <style scoped>
+/* (Styles inchangés) */
 .panier-container {
   max-width: 500px;
   margin: 20px auto;
