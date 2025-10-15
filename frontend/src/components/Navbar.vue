@@ -4,7 +4,7 @@
       <nav class="navbar">
         <router-link to="/" class="logo">
           <i class="fas fa-shopping-bag"></i>
-          Shoplaxy
+          ShopEasy
         </router-link>
         
         <ul class="nav-links">
